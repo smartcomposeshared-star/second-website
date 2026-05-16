@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import CartItem from '@/components/cart/CartItem'
 import CartSummary from '@/components/cart/CartSummary'
 import Link from 'next/link'
 
 export default function CartPage() {
+  const router = useRouter()
   const [items, setItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -16,8 +18,12 @@ export default function CartPage() {
   }
 
   async function removeItem(id: string) {
-    await fetch(`/api/cart/${id}`, { method: 'DELETE' })
-    setItems(prev => prev.filter(i => i.id !== id))
+    const res = await fetch(`/api/cart/${id}`, { method: 'DELETE' })
+    if (res.ok) {
+      setItems(prev => prev.filter(i => i.id !== id))
+    } else if (res.status === 401) {
+      router.push('/login')
+    }
   }
 
   useEffect(() => { loadCart() }, [])

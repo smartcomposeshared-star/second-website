@@ -14,6 +14,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState({ name: '', address: '', city: '', phone: '' })
   const [orderId, setOrderId] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     fetch('/api/cart').then(r => {
@@ -23,6 +24,7 @@ export default function CheckoutPage() {
   }, [])
 
   async function placeOrder() {
+    setError('')
     setLoading(true)
     const res = await fetch('/api/orders', {
       method: 'POST',
@@ -34,6 +36,9 @@ export default function CheckoutPage() {
       const order = await res.json()
       setOrderId(order.id)
       setStep('confirmed')
+    } else {
+      const data = await res.json()
+      setError(data.error ?? 'Failed to place order. Please try again.')
     }
   }
 
@@ -65,6 +70,11 @@ export default function CheckoutPage() {
             <>
               <h2 className="text-xl font-black mb-4">Shipping Details</h2>
               <ShippingForm value={address} onChange={setAddress} />
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm mt-6">
+                  {error}
+                </div>
+              )}
               <button onClick={placeOrder} disabled={loading} className="btn-primary w-full mt-6">
                 {loading ? 'Placing order...' : 'Place Order (Cash on Delivery)'}
               </button>
