@@ -15,10 +15,11 @@ export default function ProductDetailPage() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    fetch(`/api/products`)
+    if (!slug) return
+    fetch(`/api/products?slug=${encodeURIComponent(slug as string)}`)
       .then(r => r.json())
       .then(data => {
-        const found = Array.isArray(data) ? data.find((p: any) => p.slug === slug) : null
+        const found = Array.isArray(data) && data.length > 0 ? data[0] : null
         if (!found) router.push('/shop')
         else setProduct(found)
       })

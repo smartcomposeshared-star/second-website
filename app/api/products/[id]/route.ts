@@ -14,7 +14,13 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   if (!await requireAdmin()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()
-  const result = await db.update(products).set(body).where(eq(products.id, params.id)).returning()
+  const { name, description, price, brand, category, sizes, images } = body
+
+  const result = await db.update(products)
+    .set({ name, description, price, brand, category, sizes, images })
+    .where(eq(products.id, params.id))
+    .returning()
+
   if (result.length === 0) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json(result[0])
 }

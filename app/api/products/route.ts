@@ -10,6 +10,7 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get('category')
   const brand = searchParams.get('brand')
   const search = searchParams.get('search')
+  const slug = searchParams.get('slug')
 
   let query = db.select().from(products).$dynamic()
 
@@ -18,6 +19,7 @@ export async function GET(req: NextRequest) {
   if (search) query = query.where(
     or(ilike(products.name, `%${search}%`), ilike(products.brand, `%${search}%`))
   )
+  if (slug) query = query.where(eq(products.slug, slug))
 
   const result = await query
   return NextResponse.json(result)
