@@ -4,6 +4,7 @@ import { orders, orderItems, products } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { formatPrice } from '@/lib/utils'
+import LogoutButton from '@/components/account/LogoutButton'
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -35,7 +36,10 @@ export default async function AccountPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-4xl font-black mb-2">My Account</h1>
+      <div className="flex items-start justify-between mb-2">
+        <h1 className="text-4xl font-black">My Account</h1>
+        <LogoutButton />
+      </div>
       <p className="text-gray-500 mb-8">{session.user.email}</p>
 
       <h2 className="text-2xl font-black mb-6">Order History</h2>
