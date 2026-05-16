@@ -21,12 +21,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid or expired code' }, { status: 401 })
   }
 
-  // Upsert user
-  let user = await db.select().from(users).where(eq(users.email, email)).limit(1)
-  if (user.length === 0) {
-    const inserted = await db.insert(users).values({ email }).returning()
-    user = inserted
-  }
+  // Upsert user — insert or ignore on conflict, then fetch
+  await db.insert(users).values({ email }).onConflictDoNothing()
+  const user = await db.select().from(users).where(eq(users.email, email)).limit(1)
 
   const token = await createSession(user[0].id)
 
