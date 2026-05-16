@@ -20,12 +20,13 @@ export async function middleware(req: NextRequest) {
   // Verify session in DB
   let result: { id: string; role: string }[] = []
   try {
-    result = await sql`
+    const rows = await sql`
       SELECT s.id, u.role FROM sessions s
       JOIN users u ON s.user_id = u.id
       WHERE s.token = ${token} AND s.expires_at > NOW()
       LIMIT 1
     `
+    result = rows as { id: string; role: string }[]
   } catch {
     return NextResponse.redirect(new URL('/login', req.url))
   }
