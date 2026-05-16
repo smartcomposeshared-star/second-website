@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { neon } from '@neondatabase/serverless'
 
 const COOKIE_NAME = 'vibesoles_session'
+const sql = neon(process.env.DATABASE_URL!)
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -17,13 +18,17 @@ export async function middleware(req: NextRequest) {
   }
 
   // Verify session in DB
-  const sql = neon(process.env.DATABASE_URL!)
-  const result = await sql`
-    SELECT s.id, u.role FROM sessions s
-    JOIN users u ON s.user_id = u.id
-    WHERE s.token = ${token} AND s.expires_at > NOW()
-    LIMIT 1
-  `
+  let result: { id: string; role: string }[] = []
+  try {
+    result = await sql`
+      SELECT s.id, u.role FROM sessions s
+      JOIN users u ON s.user_id = u.id
+      WHERE s.token = ${token} AND s.expires_at > NOW()
+      LIMIT 1
+    `
+  } catch {
+    return NextResponse.redirect(new URL('/login', req.url))
+  }
 
   if (result.length === 0) {
     return NextResponse.redirect(new URL('/login', req.url))
