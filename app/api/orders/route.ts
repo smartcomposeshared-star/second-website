@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { orders, orderItems, cartItems } from '@/lib/db/schema'
+import { orders, orderItems, cartItems, products } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { getSession } from '@/lib/auth/session'
 import { sendOrderConfirmationEmail } from '@/lib/email/resend'
@@ -21,15 +21,32 @@ export async function POST(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { shippingAddress, cartSnapshot } = await req.json()
+  const { shippingAddress } = await req.json()
   if (!shippingAddress?.name || !shippingAddress?.address || !shippingAddress?.city || !shippingAddress?.phone) {
     return NextResponse.json({ error: 'Complete shipping address required' }, { status: 400 })
   }
-  if (!Array.isArray(cartSnapshot) || cartSnapshot.length === 0) {
+
+  // Fetch cart from DB — never trust client-side prices
+  const dbCartItems = await db
+    .select({
+      id: cartItems.id,
+      size: cartItems.size,
+      quantity: cartItems.quantity,
+      product: {
+        id: products.id,
+        name: products.name,
+        price: products.price,
+      },
+    })
+    .from(cartItems)
+    .innerJoin(products, eq(cartItems.productId, products.id))
+    .where(eq(cartItems.userId, session.user.id))
+
+  if (dbCartItems.length === 0) {
     return NextResponse.json({ error: 'Cart is empty' }, { status: 400 })
   }
 
-  const total = cartSnapshot.reduce((sum: number, i: any) => sum + Number(i.product.price) * i.quantity, 0)
+  const total = dbCartItems.reduce((sum, i) => sum + Number(i.product.price) * i.quantity, 0)
 
   const [order] = await db.insert(orders).values({
     userId: session.user.id,
@@ -39,7 +56,7 @@ export async function POST(req: NextRequest) {
   }).returning()
 
   await db.insert(orderItems).values(
-    cartSnapshot.map((i: any) => ({
+    dbCartItems.map((i) => ({
       orderId: order.id,
       productId: i.product.id,
       size: i.size,
@@ -48,10 +65,7 @@ export async function POST(req: NextRequest) {
     }))
   )
 
-  // Clear cart
   await db.delete(cartItems).where(eq(cartItems.userId, session.user.id))
-
-  // Send confirmation email
   await sendOrderConfirmationEmail(session.user.email, order.id, total.toFixed(2))
 
   return NextResponse.json(order, { status: 201 })

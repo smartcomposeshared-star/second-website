@@ -16,8 +16,21 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   const body = await req.json()
   const { name, description, price, brand, category, sizes, images } = body
 
+  const updateData: Record<string, unknown> = {}
+  if (name !== undefined) updateData.name = name
+  if (description !== undefined) updateData.description = description
+  if (price !== undefined) updateData.price = price
+  if (brand !== undefined) updateData.brand = brand
+  if (category !== undefined) updateData.category = category
+  if (sizes !== undefined) updateData.sizes = sizes
+  if (images !== undefined) updateData.images = images
+
+  if (Object.keys(updateData).length === 0) {
+    return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
+  }
+
   const result = await db.update(products)
-    .set({ name, description, price, brand, category, sizes, images })
+    .set(updateData)
     .where(eq(products.id, params.id))
     .returning()
 

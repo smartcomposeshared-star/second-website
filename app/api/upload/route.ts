@@ -12,6 +12,16 @@ export async function POST(req: NextRequest) {
   const file = formData.get('file') as File
   if (!file) return NextResponse.json({ error: 'No file provided' }, { status: 400 })
 
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
+  const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return NextResponse.json({ error: 'Only JPEG, PNG, WebP, and AVIF images are allowed' }, { status: 400 })
+  }
+  if (file.size > MAX_SIZE_BYTES) {
+    return NextResponse.json({ error: 'File must be under 5MB' }, { status: 400 })
+  }
+
   const buffer = Buffer.from(await file.arrayBuffer())
   const url = await uploadImage(buffer, `product-${Date.now()}`)
 

@@ -1,9 +1,10 @@
+import crypto from 'crypto'
 import { db } from '@/lib/db'
 import { otpCodes } from '@/lib/db/schema'
 import { eq, and, gt } from 'drizzle-orm'
 
 export function generateOTPCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString()
+  return crypto.randomInt(100000, 1000000).toString()
 }
 
 export async function saveOTP(email: string, code: string): Promise<void> {

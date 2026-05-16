@@ -29,7 +29,7 @@ export default function CheckoutPage() {
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ shippingAddress: address, cartSnapshot: cartItems }),
+      body: JSON.stringify({ shippingAddress: address }),
     })
     setLoading(false)
     if (res.ok) {

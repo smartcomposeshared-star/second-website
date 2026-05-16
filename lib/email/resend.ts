@@ -8,9 +8,9 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function sendOTPEmail(email: string, code: string): Promise<void> {
   await resend.emails.send({
-    from: 'VibeSoles <onboarding@resend.dev>',
+    from: process.env.RESEND_FROM_EMAIL ?? 'VibeSoles <onboarding@resend.dev>',
     to: email,
-    subject: `Your VibeSoles login code: ${code}`,
+    subject: 'Your VibeSoles login code',
     html: `
       <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px">
         <h1 style="background:linear-gradient(135deg,#7c3aed,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:28px;margin-bottom:8px">VibeSoles</h1>
@@ -30,7 +30,7 @@ export async function sendOrderConfirmationEmail(
   total: string
 ): Promise<void> {
   await resend.emails.send({
-    from: 'VibeSoles <onboarding@resend.dev>',
+    from: process.env.RESEND_FROM_EMAIL ?? 'VibeSoles <onboarding@resend.dev>',
     to: email,
     subject: `Order confirmed — VibeSoles #${orderId.slice(0, 8)}`,
     html: `
