@@ -9,6 +9,7 @@ A full-stack sneaker and streetwear e-commerce shop built with Next.js 14, NeonD
 - **Shopping Cart** — DB-persisted cart, syncs across devices
 - **Checkout** — cash-on-delivery with email order confirmation
 - **Order History** — view past orders and status in My Account
+- **Product Reviews** — star ratings (1–5) + comments per product; one review per user; edit and delete your own
 - **Admin Panel** — manage products (with Cloudinary image upload) and update order statuses
 - **Mobile Responsive** — bottom nav bar, single-column layouts on mobile
 
@@ -93,7 +94,8 @@ app/
 
 components/
   layout/                   Navbar, MobileNav, Footer
-  products/                 ProductCard, ProductGrid, ProductFilters, SizeSelector
+  products/                 ProductCard, ProductGrid, ProductFilters, ProductList, SizeSelector
+  reviews/                  StarRating, ReviewForm, ReviewSection
   cart/                     CartItem, CartSummary
   checkout/                 ShippingForm, OrderSummary
   admin/                    ProductForm, ProductTable, OrderTable
@@ -123,6 +125,7 @@ middleware.ts               Protects /account and /admin routes
 npm run db:generate   # Generate migration files from schema changes
 npm run db:migrate    # Apply migrations to NeonDB
 npm run db:studio     # Open Drizzle Studio (visual DB browser)
+npm run seed          # Seed demo products with placeholder images (uses assets/shoes.png)
 ```
 
 ## Order Statuses

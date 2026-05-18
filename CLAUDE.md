@@ -12,6 +12,7 @@ npm run build        # Production build
 npm run db:generate  # Generate Drizzle migration from schema changes
 npm run db:migrate   # Apply migrations to NeonDB
 npm run db:studio    # Open Drizzle Studio (visual DB browser)
+npm run seed         # Seed demo products (uploads assets/shoes.png to Cloudinary as placeholder)
 npx tsc --noEmit     # TypeScript type check (no test suite configured)
 ```
 
@@ -42,6 +43,12 @@ npx tsc --noEmit     # TypeScript type check (no test suite configured)
 | `lib/cloudinary/upload.ts` | `uploadImage(buffer, filename)` → Cloudinary URL |
 | `middleware.ts` | Edge middleware — session check via raw Neon SQL |
 | `app/api/orders/route.ts` | POST fetches cart prices from DB (never trusts client) |
+| `app/api/me/route.ts` | GET returns `{ id, email }` for current session user (or 401) |
+| `app/api/reviews/route.ts` | GET (public, by productId) + POST (auth, one per user per product) |
+| `app/api/reviews/[id]/route.ts` | PUT + DELETE — ownership-checked edit/delete |
+| `components/reviews/StarRating.tsx` | Interactive star picker (hover + click) + read-only display |
+| `components/reviews/ReviewForm.tsx` | Submit/edit form — POST for new, PUT for edit |
+| `components/reviews/ReviewSection.tsx` | Full reviews section: avg rating, bar chart, list, edit/delete |
 
 ## Database Schema (tables)
 
@@ -52,6 +59,7 @@ npx tsc --noEmit     # TypeScript type check (no test suite configured)
 - `cart_items` — user_id, product_id, size, quantity
 - `orders` — user_id, status, total, shipping_address (jsonb)
 - `order_items` — order_id, product_id, size, quantity, price_at_purchase
+- `reviews` — product_id (FK cascade), user_id (FK cascade), rating (1–5), comment (nullable), created_at, updated_at; UNIQUE (product_id, user_id)
 
 `sizes` jsonb shape: `[{ size: "42", stock: 5 }, ...]`
 `images` jsonb shape: `["https://res.cloudinary.com/..."]`
@@ -90,4 +98,5 @@ All required vars are in `.env.example`. For local dev copy to `.env.local`.
 
 - No stock decrement on order placement — stock numbers in `products.sizes` are not reduced when an order is placed. Add this to `POST /api/orders` if needed.
 - No guest checkout — users must be logged in to add to cart or place orders.
+- No review moderation — all reviews are public immediately; no admin controls for reviews.
 - `RESEND_FROM_EMAIL` must be a domain verified in Resend for production emails to deliver. During development, use `onboarding@resend.dev` (only delivers to your Resend account's verified email).
