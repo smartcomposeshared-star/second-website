@@ -40,8 +40,12 @@ export default function ReviewForm({ productId, initial, onDone, onCancel }: Pro
     } else if (res.status === 401) {
       window.location.href = '/login'
     } else {
-      const data = await res.json()
-      setError(data.error ?? 'Something went wrong')
+      try {
+        const data = await res.json()
+        setError(data.error ?? 'Something went wrong')
+      } catch {
+        setError('Something went wrong')
+      }
     }
   }
 

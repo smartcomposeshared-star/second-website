@@ -57,7 +57,8 @@ export default function ReviewSection({ productId }: { productId: string }) {
 
   async function handleDelete(id: string) {
     if (!confirm('Delete your review?')) return
-    await fetch(`/api/reviews/${id}`, { method: 'DELETE' })
+    const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' })
+    if (!res.ok) { setFetchError('Failed to delete review. Please try again.'); return }
     loadReviews()
   }
 
