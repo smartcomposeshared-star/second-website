@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import SizeSelector from '@/components/products/SizeSelector'
+import ReviewSection from '@/components/reviews/ReviewSection'
 import { formatPrice } from '@/lib/utils'
 
 export default function ProductDetailPage() {
@@ -71,6 +72,7 @@ export default function ProductDetailPage() {
           </button>
         </div>
       </div>
+      <ReviewSection productId={product.id} />
     </div>
   )
 }
